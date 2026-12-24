@@ -2464,7 +2464,7 @@ addEventListener('hashchange',()=>location.reload());
 if(GAST)cfg=GAST;else if(NEU)cfg={...NEU,stand:3};else try{const c=JSON.parse(localStorage.getItem('radar-2'));if(c&&c.jahr===new Date(T0).getUTCFullYear())cfg=c}catch(e){}
 const merken=()=>{if(!GAST)try{localStorage.setItem('radar-2',JSON.stringify({...cfg,stand:3,jahr:new Date(T0).getUTCFullYear()}))}catch(e){}};
 if(NEU){merken();try{localStorage.setItem('radar-link',location.hash)}catch(e){}}
-if(VOM)history.replaceState(null,'',location.pathname);
+if(VOM&&gemerkt('radar-2'))history.replaceState(null,'',location.pathname);
 
 // Route bauen und den eigenen Ort als Halt einfügen
 let S,L,HI,ZIEL;
@@ -2531,9 +2531,10 @@ const tick=()=>{
   jetzt={i,pos,rechts:(((B[0]-pos[0])%360+540)%360-180)>0};
   if(folgen&&Date.now()>fahrt)karte.call(zoom.transform,dyn?beide():beimSchlitten());else schlitten();
 };
+const gross=k=>Math.max(1,Math.min(2.4,innerWidth/650))*(k>2?1.35:1);
 const schlitten=()=>{
   if(!jetzt||!base)return;
-  const {i,pos,rechts}=jetzt,z=Math.max(1,Math.min(2.4,innerWidth/650))*(T.k>2?1.35:1),c=s=>[s[2],s[3]];
+  const {i,pos,rechts}=jetzt,z=gross(T.k),c=s=>[s[2],s[3]];
   at('santa','transform','translate('+P(pos)+')');
   at('sleigh','transform',rechts?`scale(${-z},${z}) translate(-22,-32)`:`scale(${z}) translate(-22,-32)`);
   at('done','d',line([...S.slice(0,i+1).map(c),pos]));
@@ -2567,13 +2568,23 @@ const karte=d3.select('#map');
 const knopf=()=>{at('welt','aria-pressed',String(!folgen&&T.k<1.05));at('nah','aria-pressed',String(!!folgen&&!dyn));at('dyn','aria-pressed',String(!!folgen&&dyn))};
 const zoom=d3.zoom().scaleExtent([1,20]).on('zoom',e=>{T=e.transform;if(e.sourceEvent)folgen=false;knopf();zeichnen()});
 const beimSchlitten=()=>{const [x,y]=P(jetzt.pos),k=folgen;return d3.zoomIdentity.translate(base.w/2-k*(x-T.x)/T.k,base.h/2-k*(y-T.y)/T.k).scale(k)};
-// Dynamisch: Schlitten und Ziel bleiben beide im mittleren Drittel des Bildes. Je näher er kommt, desto näher heran.
-// Ist er noch zu weit weg dafür, ist die ganze Welt zu sehen; dazwischen wandert die Mitte weich hinüber.
+// Dynamisch: Schlitten und Ziel stehen so weit auseinander wie möglich. Links und rechts bleiben 14 % Rand,
+// oben und unten mindestens so viel, dass keiner der beiden hinter Angaben oder Knöpfen verschwindet.
+const rahmen=()=>{
+  const {w,h}=base,v=document.body.classList.contains('voll'),q=s=>document.querySelector(s).getBoundingClientRect(),m=q('main').top;
+  const oben=v?Math.max(q('header').bottom,q('footer>div:nth-child(2)').bottom)-m:0;
+  const unten=Math.min(q('nav').top,...(v?[3,4].map(n=>q(`footer>div:nth-child(${n})`).top):[]))-m;
+  return [w*.14,w*.86,Math.min(h*.4,Math.max(h*.14,oben+42*gross(9))),Math.max(h*.55,Math.min(h*.86,unten-14))];
+};
 const beide=()=>{
-  const b=p=>{const [x,y]=P(p);return [(x-T.x)/T.k,(y-T.y)/T.k]},[x1,y1]=b(jetzt.pos),[x2,y2]=b([cfg.ort.lng,cfg.ort.lat]);
-  const k=Math.max(1,Math.min(40,base.w/3/(Math.abs(x1-x2)||1e-6),base.h/3/(Math.abs(y1-y2)||1e-6)));
-  const f=Math.min(1,(k-1)/.25),cx=base.w/2+((x1+x2)/2-base.w/2)*f,cy=base.h/2+((y1+y2)/2-base.h/2)*f;
-  return d3.zoomIdentity.translate(base.w/2-k*cx,base.h/2-k*cy).scale(k);
+  const b=p=>{const [x,y]=P(p);return [(x-T.x)/T.k,(y-T.y)/T.k]},[x1,y1]=b(jetzt.pos),[x2,y2]=b([cfg.ort.lng,cfg.ort.lat]),[l,r,o,u]=rahmen();
+  const k=Math.max(.6,Math.min(40,(r-l)/(Math.abs(x1-x2)||1e-6),(u-o)/(Math.abs(y1-y2)||1e-6)));
+  // Mitte zwischen beiden, aber möglichst keinen leeren Raum neben der Welt zeigen
+  const lage=(a,b,von,bis,g)=>{
+    const lo=von-k*Math.min(a,b),hi=bis-k*Math.max(a,b);if(lo>hi)return (lo+hi)/2;if(k<1)return Math.min(hi,Math.max(lo,(g-k*g)/2));
+    return Math.min(hi,Math.max(lo,Math.min(0,Math.max(g-k*g,(lo+hi)/2))));
+  };
+  return d3.zoomIdentity.translate(lage(x1,x2,l,r,base.w),lage(y1,y2,o,u,base.h)).scale(k);
 };
 const ruhig=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fahre=t=>{karte.interrupt();if(ruhig)return karte.call(zoom.transform,t);fahrt=Date.now()+1000;karte.transition().duration(900).call(zoom.transform,t)};
@@ -2727,6 +2738,28 @@ $('full').onclick=async()=>{
 $('raus').onclick=()=>{voll(false);if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})};
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)voll(false)});
 $('map').addEventListener('click',()=>{if(document.body.classList.contains('voll'))document.body.classList.toggle('leer')});
+
+// Bildschirm wach halten, solange die Seite zu sehen ist
+let wach=null;
+const wachbleiben=async()=>{if(document.visibilityState==='visible'&&navigator.wakeLock&&(!wach||wach.released))try{wach=await navigator.wakeLock.request('screen')}catch(e){}};
+wachbleiben();setInterval(wachbleiben,30000);document.addEventListener('visibilitychange',wachbleiben);document.addEventListener('click',wachbleiben);
+
+// Neue Fassung im Netz: von selbst neu laden, aber nie im Vollbild, bei offenem Menü, in der Zeitreise oder rund um die Ankunft.
+// Ort, Uhrzeit und Schlitten bleiben gleich, denn die stehen im Link oder im Speicher des Geräts.
+const merk=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){}return null};
+const neuer=async()=>{
+  try{
+    if(document.visibilityState!=='visible')return;
+    const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'}),da=r.headers.get('last-modified');
+    if(!r.ok||!da||Date.parse(da)<=Date.parse(document.lastModified)+1000||merk('radar-neu')===da)return;
+    if(document.body.classList.contains('voll')||$('set').open||$('teilen').open||probe!=null||Math.abs(real()-ankunft())<10)return;
+    merken();if(!GAST&&!gemerkt('radar-2'))return;
+    merk('radar-neu',da);if(merk('radar-neu')!==da)return;
+    merk('radar-blick',!folgen?'':dyn?'dyn':'nah');location.reload();
+  }catch(e){}
+};
+if(WEB){setInterval(neuer,300000);document.addEventListener('visibilitychange',neuer)}
+const blick=merk('radar-blick');if(blick){merk('radar-blick','');dyn=blick==='dyn';folgen=dyn?1:5;knopf();tick()}
 }
 </script>
 </body>
