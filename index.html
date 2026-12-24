@@ -2751,7 +2751,7 @@ const neuer=async()=>{
   try{
     if(document.visibilityState!=='visible')return;
     const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'}),da=r.headers.get('last-modified');
-    if(!r.ok||!da||Date.parse(da)<=Date.parse(document.lastModified)+1000||merk('radar-neu')===da)return;
+    if(!r.ok||!da||Date.parse(da)<=Date.parse(document.lastModified)+60000||merk('radar-neu')===da)return;
     if(document.body.classList.contains('voll')||$('set').open||$('teilen').open||probe!=null||Math.abs(real()-ankunft())<10)return;
     merken();if(!GAST&&!gemerkt('radar-2'))return;
     merk('radar-neu',da);if(merk('radar-neu')!==da)return;
