@@ -28,7 +28,7 @@ main{flex:1;min-height:0;position:relative}
 #map{touch-action:none;cursor:grab}#map:active{cursor:grabbing}
 #map #namen text{font-size:14px;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
 nav{position:absolute;right:20px;bottom:14px;display:flex;gap:8px}
-nav{flex-wrap:wrap;justify-content:flex-end;max-width:640px}#reise{flex:1 0 100%;display:flex;align-items:center;gap:12px;background:#fff8ea;color:#10233f;border:2px solid #10233f;border-radius:20px;padding:8px 14px}#reise[hidden]{display:none}#reise input{flex:1;min-height:44px;accent-color:#e5383b}#reise label{flex:none}
+nav{flex-wrap:wrap;justify-content:flex-end;max-width:780px}#reise{flex:1 0 100%;display:flex;align-items:center;gap:12px;background:#fff8ea;color:#10233f;border:2px solid #10233f;border-radius:20px;padding:8px 14px}#reise[hidden]{display:none}#reise input{flex:1;min-height:44px;accent-color:#e5383b}#reise label{flex:none}
 nav button{background:#fff8ea;border:2px solid #10233f}nav [aria-pressed=true]{background:var(--gold)}#plus,#minus{width:48px;padding:0;font-size:24px}
 [hidden]{display:none!important}.oben{display:flex;gap:8px;justify-content:flex-end}#teilen summary{color:#10233f;background:var(--gold);border-radius:24px;min-height:44px;padding:11px 20px;font-size:17px;line-height:1.3}#t-qr{width:100%;border-radius:12px;display:block}.feld{position:absolute;right:0;top:54px;width:290px;max-height:calc(100dvh - 90px);z-index:3;overflow-y:auto;background:#fff8ea;color:#10233f;border-radius:16px;padding:16px;text-align:left;display:grid;gap:10px}#t-wahl{display:grid;grid-template-columns:1fr 1fr;gap:6px}#t-wahl button{background:#dfe9f0;padding:8px 6px;font-size:16px}#t-wahl [aria-pressed=true]{background:var(--gold);box-shadow:inset 0 0 0 2px #10233f}.feld p{margin:0;font-size:15px;color:#2b3f58}.feld .warn{color:#9d1c20;border:2px solid #9d1c20;border-radius:12px;padding:10px}.feld input{font:inherit;font-size:16px;width:100%;min-height:44px;padding:6px 10px;border:2px solid #10233f;border-radius:10px;background:#fff;color:#10233f}
 @keyframes ping{from{transform:scale(.4);opacity:1}to{transform:scale(2.6);opacity:0}}
@@ -48,6 +48,7 @@ footer b{display:block;font-size:clamp(17px,2.6vw,34px);line-height:1.15;font-we
 .voll nav button{background:rgba(255,248,234,.62);border-color:rgba(16,35,63,.5);padding:6px 12px;font-size:14px}.voll nav [aria-pressed=true]{background:rgba(255,201,77,.72)}
 .voll nav #plus,.voll nav #minus,.voll nav #raus{display:block;width:44px;padding:0;font-size:22px}
 .voll.leer header,.voll.leer footer>div,.voll.leer nav{visibility:hidden}
+@media(pointer:coarse){.voll nav #plus,.voll nav #minus{display:none}}
 @media(orientation:landscape) and (max-width:760px){.voll footer>div{max-width:22vw}.voll nav{gap:4px}.voll nav button{padding:6px 8px;font-size:13px}.voll nav #plus,.voll nav #minus,.voll nav #raus{width:40px}}
 @media(orientation:portrait){.voll header,.voll footer>div{max-width:46vw}.voll nav{bottom:78px}}
 @media(orientation:portrait) and (pointer:coarse){.voll #dreh{display:block;position:fixed;z-index:1;left:0;right:0;top:20%;margin:0;text-align:center;font-size:18px;pointer-events:none}.voll.leer #dreh{display:none}}
@@ -80,7 +81,7 @@ footer b{display:block;font-size:clamp(17px,2.6vw,34px);line-height:1.15;font-we
 </g></g>
 </svg>
 <canvas id="snow" aria-hidden="true"></canvas>
-<nav><div id="reise" hidden><label for="regler">Zeitreise: <b id="wann"></b></label><input id="regler" type="range" min="600" max="2100" step="1"><button id="zurueck">Zurück zu jetzt</button></div><button id="zeitreise" aria-pressed="false">Zeitreise</button><button id="nah" aria-pressed="false">Zum Schlitten</button><button id="welt" aria-pressed="true">Ganze Welt</button><button id="minus" aria-label="Rauszoomen">−</button><button id="plus" aria-label="Reinzoomen">+</button><button id="raus" aria-label="Vollbild beenden">×</button></nav><p id="dreh">Dreht das Handy quer, dann wird die Welt größer.</p>
+<nav><div id="reise" hidden><label for="regler">Zeitreise: <b id="wann"></b></label><input id="regler" type="range" min="600" max="2100" step="1"><button id="zurueck">Zurück zu jetzt</button></div><button id="zeitreise" aria-pressed="false">Zeitreise</button><button id="nah" aria-pressed="false">Zum Schlitten</button><button id="dyn" aria-pressed="false">Dynamisch</button><button id="welt" aria-pressed="true">Ganze Welt</button><button id="minus" aria-label="Rauszoomen">−</button><button id="plus" aria-label="Reinzoomen">+</button><button id="raus" aria-label="Vollbild beenden">×</button></nav><p id="dreh">Dreht das Handy quer, dann wird die Welt größer.</p>
 </main>
 <footer><div>Nächster Halt<b id="next">–</b></div><div><span id="l-eta">Bei euch in</span><b id="eta">–</b></div><div><span id="l-dist">Entfernung zu euch</span><b id="dist">–</b></div><div>Geschenke verteilt<b id="gifts">–</b></div></footer>
 <script>// https://d3js.org v7.8.5 Copyright 2010-2023 Mike Bostock
@@ -2499,7 +2500,7 @@ const ankunft=()=>cfg.warp?cfg.warp.a:ZIEL;
 
 const P=d3.geoNaturalEarth1(),G=d3.geoPath(P);
 const laender=WELT.objects.countries,land=topojson.merge(WELT,laender.geometries),grenzen=topojson.mesh(WELT,laender,(a,b)=>a!==b);
-let flakes=[],T=d3.zoomIdentity,base=null,jetzt=null,folgen=false,fahrt=0,halte=[];
+let flakes=[],T=d3.zoomIdentity,base=null,jetzt=null,folgen=false,dyn=false,fahrt=0,halte=[];
 const zwischen=(a,b,f)=>cfg.route==='google'?d3.geoInterpolate(a,b)(f):[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];
 const line=a=>{
   if(a.length<2)return '';
@@ -2528,7 +2529,7 @@ const tick=()=>{
   const w=Math.ceil(ankunft()-real()),tage=Math.floor(w/1440);
   set('eta',w>0?(tage?tage+' Tg. ':'')+(w>59?Math.floor(w%1440/60)+' Std. ':'')+w%60+' Min.':real()-ankunft()<5?'Er ist da!':'War schon da');
   jetzt={i,pos,rechts:(((B[0]-pos[0])%360+540)%360-180)>0};
-  if(folgen&&Date.now()>fahrt)karte.call(zoom.transform,beimSchlitten());else schlitten();
+  if(folgen&&Date.now()>fahrt)karte.call(zoom.transform,dyn?beide():beimSchlitten());else schlitten();
 };
 const schlitten=()=>{
   if(!jetzt||!base)return;
@@ -2563,12 +2564,21 @@ const zeichnen=()=>{
   schlitten();
 };
 const karte=d3.select('#map');
-const knopf=()=>{at('welt','aria-pressed',String(T.k<1.05));at('nah','aria-pressed',String(!!folgen))};
+const knopf=()=>{at('welt','aria-pressed',String(!folgen&&T.k<1.05));at('nah','aria-pressed',String(!!folgen&&!dyn));at('dyn','aria-pressed',String(!!folgen&&dyn))};
 const zoom=d3.zoom().scaleExtent([1,20]).on('zoom',e=>{T=e.transform;if(e.sourceEvent)folgen=false;knopf();zeichnen()});
 const beimSchlitten=()=>{const [x,y]=P(jetzt.pos),k=folgen;return d3.zoomIdentity.translate(base.w/2-k*(x-T.x)/T.k,base.h/2-k*(y-T.y)/T.k).scale(k)};
+// Dynamisch: Schlitten und Ziel bleiben beide im mittleren Drittel des Bildes. Je näher er kommt, desto näher heran.
+// Ist er noch zu weit weg dafür, ist die ganze Welt zu sehen; dazwischen wandert die Mitte weich hinüber.
+const beide=()=>{
+  const b=p=>{const [x,y]=P(p);return [(x-T.x)/T.k,(y-T.y)/T.k]},[x1,y1]=b(jetzt.pos),[x2,y2]=b([cfg.ort.lng,cfg.ort.lat]);
+  const k=Math.max(1,Math.min(40,base.w/3/(Math.abs(x1-x2)||1e-6),base.h/3/(Math.abs(y1-y2)||1e-6)));
+  const f=Math.min(1,(k-1)/.25),cx=base.w/2+((x1+x2)/2-base.w/2)*f,cy=base.h/2+((y1+y2)/2-base.h/2)*f;
+  return d3.zoomIdentity.translate(base.w/2-k*cx,base.h/2-k*cy).scale(k);
+};
 const ruhig=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fahre=t=>{karte.interrupt();if(ruhig)return karte.call(zoom.transform,t);fahrt=Date.now()+1000;karte.transition().duration(900).call(zoom.transform,t)};
 const stufe=f=>{
+  if(dyn)folgen=dyn=false;
   const k=Math.max(1,Math.min(20,(folgen||T.k)*f));
   if(k===1){folgen=false;return fahre(d3.zoomIdentity)}
   if(folgen){folgen=k;return fahre(beimSchlitten())}
@@ -2589,7 +2599,8 @@ const layout=()=>{
 };
 karte.call(zoom).on('dblclick.zoom',null);
 $('welt').onclick=()=>{folgen=false;fahre(d3.zoomIdentity)};
-$('nah').onclick=()=>{folgen=Math.max(5,T.k);fahre(beimSchlitten())};
+$('dyn').onclick=()=>{folgen=1;dyn=true;knopf();fahre(beide())};
+$('nah').onclick=()=>{dyn=false;folgen=Math.max(5,T.k);fahre(beimSchlitten())};
 $('plus').onclick=()=>stufe(1.6);$('minus').onclick=()=>stufe(1/1.6);
 halteBauen();
 const ro=new ResizeObserver(layout);ro.observe(document.querySelector('main'));
