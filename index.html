@@ -30,7 +30,7 @@ main{flex:1;min-height:0;position:relative}
 nav{position:absolute;right:20px;bottom:14px;display:flex;gap:8px}
 nav{flex-wrap:wrap;justify-content:flex-end;max-width:640px}#reise{flex:1 0 100%;display:flex;align-items:center;gap:12px;background:#fff8ea;color:#10233f;border:2px solid #10233f;border-radius:20px;padding:8px 14px}#reise[hidden]{display:none}#reise input{flex:1;min-height:44px;accent-color:#e5383b}#reise label{flex:none}
 nav button{background:#fff8ea;border:2px solid #10233f}nav [aria-pressed=true]{background:var(--gold)}#plus,#minus{width:48px;padding:0;font-size:24px}
-[hidden]{display:none!important}.oben{display:flex;gap:8px;justify-content:flex-end}#teilen summary{color:#10233f;background:var(--gold);border-radius:24px;min-height:44px;padding:11px 20px;font-size:17px;line-height:1.3}#t-qr{width:100%;border-radius:12px;display:block}.feld{position:absolute;right:0;top:54px;width:290px;max-height:calc(100dvh - 90px);z-index:3;overflow-y:auto;background:#fff8ea;color:#10233f;border-radius:16px;padding:16px;text-align:left;display:grid;gap:10px}.feld p{margin:0;font-size:15px;color:#2b3f58}.feld .warn{color:#9d1c20;border:2px solid #9d1c20;border-radius:12px;padding:10px}.feld input{font:inherit;font-size:16px;width:100%;min-height:44px;padding:6px 10px;border:2px solid #10233f;border-radius:10px;background:#fff;color:#10233f}
+[hidden]{display:none!important}.oben{display:flex;gap:8px;justify-content:flex-end}#teilen summary{color:#10233f;background:var(--gold);border-radius:24px;min-height:44px;padding:11px 20px;font-size:17px;line-height:1.3}#t-qr{width:100%;border-radius:12px;display:block}.feld{position:absolute;right:0;top:54px;width:290px;max-height:calc(100dvh - 90px);z-index:3;overflow-y:auto;background:#fff8ea;color:#10233f;border-radius:16px;padding:16px;text-align:left;display:grid;gap:10px}#t-wahl{display:grid;grid-template-columns:1fr 1fr;gap:6px}#t-wahl button{background:#dfe9f0;padding:8px 6px;font-size:16px}#t-wahl [aria-pressed=true]{background:var(--gold);box-shadow:inset 0 0 0 2px #10233f}.feld p{margin:0;font-size:15px;color:#2b3f58}.feld .warn{color:#9d1c20;border:2px solid #9d1c20;border-radius:12px;padding:10px}.feld input{font:inherit;font-size:16px;width:100%;min-height:44px;padding:6px 10px;border:2px solid #10233f;border-radius:10px;background:#fff;color:#10233f}
 @keyframes ping{from{transform:scale(.4);opacity:1}to{transform:scale(2.6);opacity:0}}
 .ping{animation:ping 2s ease-out infinite}
 footer{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--red);padding:12px 24px 14px;gap:16px}
@@ -39,7 +39,7 @@ footer b{display:block;font-size:clamp(17px,2.6vw,34px);line-height:1.15;font-we
 </style>
 </head>
 <body>
-<header><div><p><span id="clock">–</span> Uhr<span id="ort"></span></p><h1 id="status">Signal wird gesucht …</h1></div><div class="tools"><div class="oben"><details id="teilen"><summary>Teilen</summary><div class="feld"><b>Zum Mitgucken teilen</b><p id="t-was"></p><svg id="t-qr" role="img" aria-label="QR-Code zum Mitgucken" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path id="t-pfad" fill="#000"/></svg><p id="t-info">Mit der Handy-Kamera scannen, schon sehen alle den Schlitten genau dort, wo er bei euch ist.</p><p id="t-warn" class="warn"><b>Wichtig für Erwachsene:</b> Erst fertig einstellen, dann teilen. Danach nichts mehr ändern, sonst seid ihr nicht mehr synchron.</p><input id="t-link" readonly aria-label="Link zum Mitgucken"><button id="t-los">Link kopieren</button><button id="t-datei" class="leise" hidden>Als Datei teilen</button><p id="t-msg" aria-live="polite"></p></div></details><button id="full">Vollbild</button></div><details id="set"><summary aria-label="Radar einstellen">Radar einstellen</summary><form id="form">
+<header><div><p><span id="clock">–</span> Uhr<span id="ort"></span></p><h1 id="status">Signal wird gesucht …</h1></div><div class="tools"><div class="oben"><details id="teilen"><summary>Teilen</summary><div class="feld"><b id="t-titel">Zum Mitgucken teilen</b><div id="t-wahl"><button type="button" id="t-kind" aria-pressed="true">Für Kinder</button><button type="button" id="t-eltern" aria-pressed="false">Für Eltern</button></div><p id="t-was"></p><svg id="t-qr" role="img" aria-label="QR-Code zum Mitgucken" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path id="t-pfad" fill="#000"/></svg><p id="t-info">Mit der Handy-Kamera scannen, schon sehen alle den Schlitten genau dort, wo er bei euch ist.</p><p id="t-warn" class="warn"><b>Wichtig für Erwachsene:</b> Erst fertig einstellen, dann teilen. Danach nichts mehr ändern, sonst seid ihr nicht mehr synchron.</p><input id="t-link" readonly aria-label="Link zum Mitgucken"><button id="t-los">Link kopieren</button><button id="t-datei" class="leise" hidden>Als Datei teilen</button><p id="t-msg" aria-live="polite"></p></div></details><button id="full">Vollbild</button></div><details id="set"><summary aria-label="Radar einstellen">Radar einstellen</summary><form id="form">
 <label for="ort-in">Euer Ort</label><input id="ort-in" type="text" autocomplete="off" placeholder="Ort eintippen"><div id="treffer"></div>
 <button type="button" id="gps" class="leise">Meinen Standort nehmen (GPS)</button>
 <label for="zeit">Ankunft bei euch</label><input id="zeit" type="time" value="00:00" required>
@@ -2439,11 +2439,16 @@ const ausLink=t=>{
   if(!(Math.abs(lat)<=90&&Math.abs(lng)<=180))return null;
   return {route:m[1]==='g'?'google':'zonen',ort:{name:new TextDecoder().decode(new Uint8Array(m[7].match(/../g).map(h=>parseInt(h,16)))),lat,lng},a,warp:a?{r:n36(m[4])/1000,v:n36(m[5])/1000,a}:null};
 };
-const GAST=window.GETEILT||ausLink(location.hash)||(WEB&&!ELTERN?{...cfg,start:true}:null);
+// Eltern-Link: Einstellungen einmal übernehmen, danach gelten die eigenen Änderungen der Eltern
+const VOM=ELTERN&&ausLink(location.hash),gemerkt=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const NEU=VOM&&!(gemerkt('radar-link')===location.hash&&gemerkt('radar-2'))?VOM:null;
+const GAST=window.GETEILT||(!ELTERN&&ausLink(location.hash))||(WEB&&!ELTERN?{...cfg,start:true}:null);
 // Anderer Mitguck-Link im selben Tab: neu laden, sonst bliebe die alte Einstellung stehen
 addEventListener('hashchange',()=>location.reload());
-if(GAST)cfg=GAST;else try{const c=JSON.parse(localStorage.getItem('radar-2'));if(c&&c.jahr===new Date(T0).getUTCFullYear())cfg=c}catch(e){}
+if(GAST)cfg=GAST;else if(NEU)cfg={...NEU,stand:3};else try{const c=JSON.parse(localStorage.getItem('radar-2'));if(c&&c.jahr===new Date(T0).getUTCFullYear())cfg=c}catch(e){}
 const merken=()=>{if(!GAST)try{localStorage.setItem('radar-2',JSON.stringify({...cfg,stand:3,jahr:new Date(T0).getUTCFullYear()}))}catch(e){}};
+if(NEU){merken();try{localStorage.setItem('radar-link',location.hash)}catch(e){}}
+if(VOM)history.replaceState(null,'',location.pathname);
 
 // Route bauen und den eigenen Ort als Halt einfügen
 let S,L,HI,ZIEL;
@@ -2458,8 +2463,16 @@ const bauen=()=>{
   const a=S[j-1],b=S[j],d1=km([a[2],a[3]],H),d2=km(H,[b[2],b[3]]),ab=goo?a[4]:a[0],f=Math.min(.95,Math.max(.05,d1/(d1+d2||1)));
   const x=lng+360*Math.round((b[2]-lng)/360),t=ab+(b[0]-ab)*f;
   S.splice(j,0,[t,name,x,lat,t+(b[0]-t)*.3,a[5]+(b[5]-a[5])*f]);
+  HI=j;
+  // Zusätzlicher Halt in Westjütland, auf dem Weg nach Kopenhagen. Die Ankunft am eigenen Ort bleibt dabei gleich.
+  let h=goo?S.findIndex(s=>s[1]==='Kopenhagen'):S.findIndex(s=>s[1]==='Dänemark')+1;
+  if(!goo&&HI===h&&lat>55)h++; // Ziel liegt selbst in Dänemark: erst dorthin, dann weiter
+  if(h>0&&km([8.2,55.77],H)>5){
+    const v=S[h-1],n=S[h],los=goo||h-1===HI?v[4]:v[0],an=los+(n[0]-los)/2;
+    S.splice(h,0,[an,'Houstrup',8.2,55.77,an+(n[0]-an)*.3,(v[5]+n[5])/2]);if(h<=HI)HI++;
+  }
   if(!goo)for(let n=1;n<S.length-1;n++)S[n][4]=S[n][0]+(S[n+1][0]-S[n][0])*.3;
-  HI=j;ZIEL=t;L=S.length-1;
+  ZIEL=t;L=S.length-1;
 };
 // Tempo: vom Start an fliegt er so, dass er genau um w.a ankommt; danach wieder normal
 const flug=t=>{const w=cfg.warp;return !w?t:t<w.r?w.v-(w.r-t):t<w.a?w.v+(t-w.r)*(ZIEL-w.v)/(w.a-w.r):ZIEL+t-w.a};
@@ -2621,7 +2634,7 @@ $('form').onsubmit=e=>{
 // Teilen
 const alsDatei=!/^https?:$/.test(location.protocol);
 if(GAST){
-  $('set').hidden=$('zeitreise').hidden=$('t-warn').hidden=true;
+  $('set').hidden=$('zeitreise').hidden=$('t-warn').hidden=$('t-wahl').hidden=true;
   set('t-info','Alle sehen den Schlitten genau so wie ihr. Gebt den Code gern weiter!');
   set('l-eta','Noch bis '+cfg.ort.name);set('l-dist','Entfernung bis '+cfg.ort.name);set('l-home','Ziel');
 }
@@ -2631,10 +2644,19 @@ const qrBild=t=>{
   for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x+4} ${y+4}h1v1h-1z`;
   at('t-qr','viewBox',`0 0 ${n+8} ${n+8}`);at('t-pfad','d',d);
 };
+const KINDTEXT=$('t-info').textContent;
+const linkZeigen=eltern=>{
+  at('t-kind','aria-pressed',String(!eltern));at('t-eltern','aria-pressed',String(eltern));set('t-msg','');
+  set('t-titel',eltern?'An Eltern weitergeben':'Zum Mitgucken teilen');
+  set('t-info',eltern?'Nur für Erwachsene: Mit diesem Link kann man das Radar selbst einstellen und dann an die Kinder weitergeben.':KINDTEXT);
+  $('t-warn').hidden=eltern||!!GAST;
+  $('t-link').value=LINK+(eltern?'eltern/':'')+'#'+alsLink();qrBild($('t-link').value);$('t-datei').hidden=eltern||!alsDatei;
+};
+$('t-kind').onclick=()=>linkZeigen(false);$('t-eltern').onclick=()=>linkZeigen(true);
 $('teilen').ontoggle=()=>{
   if(!$('teilen').open)return;
   $('set').open=false;set('t-msg','');set('t-was','Ziel '+cfg.ort.name+', Ankunft '+hhmm(ankunft())+' Uhr');
-  $('t-link').value=LINK+'#'+alsLink();qrBild($('t-link').value);$('t-datei').hidden=!alsDatei;
+  linkZeigen(false); // immer mit dem Kinder-Link anfangen
 };
 $('t-link').onfocus=()=>$('t-link').select();
 const geteilt=()=>{if(!GAST){cfg.geteilt=true;merken()}};
