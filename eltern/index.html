@@ -36,6 +36,21 @@ nav button{background:#fff8ea;border:2px solid #10233f}nav [aria-pressed=true]{b
 footer{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--red);padding:12px 24px 14px;gap:16px}
 footer b{display:block;font-size:clamp(17px,2.6vw,34px);line-height:1.15;font-weight:700;font-variant-numeric:tabular-nums}
 @media(max-width:600px){#reise{flex-wrap:wrap;gap:4px 10px}#reise input{flex:1 0 100%;order:3}nav{left:6px;right:6px;justify-content:center;gap:5px}nav button{padding:8px 9px;font-size:13px}#plus,#minus{width:44px}header{padding:12px 16px 4px;gap:8px}.oben{gap:6px}#full,#teilen summary{padding:10px 12px;font-size:15px}footer{padding:12px 16px;gap:10px;font-size:14px;grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Vollbild: Karte füllt alles, Angaben halb durchsichtig in den vier Ecken, Tippen auf die Karte blendet sie aus und ein */
+#raus,#dreh{display:none}
+.voll main{position:fixed;inset:0}
+.voll .tools,.voll #zeitreise,.voll #reise,.voll footer>div:first-child{display:none!important}
+.voll header,.voll footer>div{position:fixed;z-index:1;pointer-events:none;background:rgba(16,35,63,.68);border-radius:12px;padding:5px 10px;font-size:12px;line-height:1.25;max-width:27vw}
+.voll header{left:8px;top:8px}.voll header p{margin:0;color:var(--ink)}.voll h1{font-size:clamp(16px,2.3vw,34px)}
+.voll footer{display:contents}.voll footer b{font-size:clamp(16px,2.3vw,34px)}
+.voll footer>div:nth-child(2){right:8px;top:8px;text-align:right}.voll footer>div:nth-child(3){left:8px;bottom:8px}.voll footer>div:nth-child(4){right:8px;bottom:8px;text-align:right}
+.voll nav{left:50%;right:auto;bottom:8px;transform:translateX(-50%);width:max-content;max-width:none;flex-wrap:nowrap;gap:6px}
+.voll nav button{background:rgba(255,248,234,.62);border-color:rgba(16,35,63,.5);padding:6px 12px;font-size:14px}.voll nav [aria-pressed=true]{background:rgba(255,201,77,.72)}
+.voll nav #plus,.voll nav #minus,.voll nav #raus{display:block;width:44px;padding:0;font-size:22px}
+.voll.leer header,.voll.leer footer>div,.voll.leer nav{visibility:hidden}
+@media(orientation:landscape) and (max-width:760px){.voll footer>div{max-width:22vw}.voll nav{gap:4px}.voll nav button{padding:6px 8px;font-size:13px}.voll nav #plus,.voll nav #minus,.voll nav #raus{width:40px}}
+@media(orientation:portrait){.voll header,.voll footer>div{max-width:46vw}.voll nav{bottom:78px}}
+@media(orientation:portrait) and (pointer:coarse){.voll #dreh{display:block;position:fixed;z-index:1;left:0;right:0;top:20%;margin:0;text-align:center;font-size:18px;pointer-events:none}.voll.leer #dreh{display:none}}
 </style>
 </head>
 <body>
@@ -65,7 +80,7 @@ footer b{display:block;font-size:clamp(17px,2.6vw,34px);line-height:1.15;font-we
 </g></g>
 </svg>
 <canvas id="snow" aria-hidden="true"></canvas>
-<nav><div id="reise" hidden><label for="regler">Zeitreise: <b id="wann"></b></label><input id="regler" type="range" min="600" max="2100" step="1"><button id="zurueck">Zurück zu jetzt</button></div><button id="zeitreise" aria-pressed="false">Zeitreise</button><button id="nah" aria-pressed="false">Zum Schlitten</button><button id="welt" aria-pressed="true">Ganze Welt</button><button id="minus" aria-label="Rauszoomen">−</button><button id="plus" aria-label="Reinzoomen">+</button></nav>
+<nav><div id="reise" hidden><label for="regler">Zeitreise: <b id="wann"></b></label><input id="regler" type="range" min="600" max="2100" step="1"><button id="zurueck">Zurück zu jetzt</button></div><button id="zeitreise" aria-pressed="false">Zeitreise</button><button id="nah" aria-pressed="false">Zum Schlitten</button><button id="welt" aria-pressed="true">Ganze Welt</button><button id="minus" aria-label="Rauszoomen">−</button><button id="plus" aria-label="Reinzoomen">+</button><button id="raus" aria-label="Vollbild beenden">×</button></nav><p id="dreh">Dreht das Handy quer, dann wird die Welt größer.</p>
 </main>
 <footer><div>Nächster Halt<b id="next">–</b></div><div><span id="l-eta">Bei euch in</span><b id="eta">–</b></div><div><span id="l-dist">Entfernung zu euch</span><b id="dist">–</b></div><div>Geschenke verteilt<b id="gifts">–</b></div></footer>
 <script>// https://d3js.org v7.8.5 Copyright 2010-2023 Mike Bostock
@@ -2562,7 +2577,7 @@ const stufe=f=>{
 const layout=()=>{
   const w=$('map').clientWidth,h=$('map').clientHeight;if(!w||!h)return;
   at('map','viewBox',`0 0 ${w} ${h}`);
-  P.clipExtent(null).fitExtent([[12,46],[w-12,h-10]],{type:'Sphere'});
+  P.clipExtent(null).fitExtent(document.body.classList.contains('voll')?[[6,6],[w-6,h-6]]:[[12,46],[w-12,h-10]],{type:'Sphere'});
   base={s:P.scale(),t:P.translate(),w,h};
   P.clipExtent([[-60,-60],[w+60,h+60]]);
   zoom.extent([[0,0],[w,h]]).translateExtent([[0,0],[w,h]]);
@@ -2687,9 +2702,20 @@ $('t-datei').onclick=async()=>{
   if(!weg){const l=document.createElement('a');l.href=URL.createObjectURL(f);l.download=f.name;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),20000);set('t-msg','Gespeichert unter „Downloads“ als Weihnachtsradar-Mitgucken.html.')}
   geteilt();
 };
-$('full').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch(e){set('full','Bitte F11 drücken')}};
-if(!document.fullscreenEnabled)$('full').hidden=true; // iPhone kann kein Vollbild
-document.addEventListener('fullscreenchange',()=>set('full',document.fullscreenElement?'Vollbild beenden':'Vollbild'));
+// Vollbild: am Handy quer. Das iPhone kann kein echtes Vollbild, dort füllt die Karte die Seite.
+const voll=an=>{
+  const c=document.body.classList;if(c.contains('voll')===an)return;
+  c.toggle('voll',an);c.remove('leer');
+  if(an){$('teilen').open=$('set').open=false;reise(false)}
+  layout();
+};
+$('full').onclick=async()=>{
+  voll(true);
+  try{await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen.orientation.lock('landscape')}catch(e){}
+};
+$('raus').onclick=()=>{voll(false);if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)voll(false)});
+$('map').addEventListener('click',()=>{if(document.body.classList.contains('voll'))document.body.classList.toggle('leer')});
 }
 </script>
 </body>
