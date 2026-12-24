@@ -39,7 +39,7 @@ footer b{display:block;font-size:clamp(17px,2.6vw,34px);line-height:1.15;font-we
 </style>
 </head>
 <body>
-<header><div><p><span id="clock">–</span> Uhr<span id="ort"></span></p><h1 id="status">Signal wird gesucht …</h1></div><div class="tools"><div class="oben"><details id="teilen"><summary>Teilen</summary><div class="feld"><b id="t-titel">Zum Mitgucken teilen</b><div id="t-wahl"><button type="button" id="t-kind" aria-pressed="true">Für Kinder</button><button type="button" id="t-eltern" aria-pressed="false">Für Eltern</button></div><p id="t-was"></p><svg id="t-qr" role="img" aria-label="QR-Code zum Mitgucken" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path id="t-pfad" fill="#000"/></svg><p id="t-info">Mit der Handy-Kamera scannen, schon sehen alle den Schlitten genau dort, wo er bei euch ist.</p><p id="t-warn" class="warn"><b>Wichtig für Erwachsene:</b> Erst fertig einstellen, dann teilen. Danach nichts mehr ändern, sonst seid ihr nicht mehr synchron.</p><input id="t-link" readonly aria-label="Link zum Mitgucken"><button id="t-los">Link kopieren</button><button id="t-datei" class="leise" hidden>Als Datei teilen</button><p id="t-msg" aria-live="polite"></p></div></details><button id="full">Vollbild</button></div><details id="set"><summary aria-label="Radar einstellen">Radar einstellen</summary><form id="form">
+<header><div><p><span id="clock">–</span> Uhr<span id="ort"></span></p><h1 id="status">Signal wird gesucht …</h1></div><div class="tools"><div class="oben"><details id="teilen"><summary>Teilen</summary><div class="feld"><b id="t-titel">Zum Mitgucken teilen</b><div id="t-wahl"><button type="button" id="t-kind" aria-pressed="true">Für Kinder</button><button type="button" id="t-eltern" aria-pressed="false">Für Eltern</button></div><p id="t-was"></p><svg id="t-qr" role="img" aria-label="QR-Code zum Mitgucken" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path id="t-pfad" fill="#000"/></svg><p id="t-info">Mit der Handy-Kamera scannen, schon sehen alle den Schlitten genau dort, wo er bei euch ist.</p><p id="t-warn" class="warn"><b>Wichtig für Erwachsene:</b> Erst fertig einstellen, dann teilen. Danach nichts mehr ändern, sonst seid ihr nicht mehr synchron.</p><input id="t-link" readonly aria-label="Link zum Mitgucken"><button id="t-senden" hidden>Link verschicken</button><button id="t-los">Link kopieren</button><button id="t-datei" class="leise" hidden>Als Datei teilen</button><p id="t-msg" aria-live="polite"></p></div></details><button id="full">Vollbild</button></div><details id="set"><summary aria-label="Radar einstellen">Radar einstellen</summary><form id="form">
 <label for="ort-in">Euer Ort</label><input id="ort-in" type="text" autocomplete="off" placeholder="Ort eintippen"><div id="treffer"></div>
 <button type="button" id="gps" class="leise">Meinen Standort nehmen (GPS)</button>
 <label for="zeit">Ankunft bei euch</label><input id="zeit" type="time" value="00:00" required>
@@ -2660,8 +2660,22 @@ $('teilen').ontoggle=()=>{
 };
 $('t-link').onfocus=()=>$('t-link').select();
 const geteilt=()=>{if(!GAST){cfg.geteilt=true;merken()}};
+// Handy: das normale Teilen-Menü (WhatsApp, SMS, Mail …)
+$('t-senden').hidden=!navigator.share;
+$('t-senden').onclick=async()=>{
+  try{await navigator.share({title:'Weihnachtsradar',url:$('t-link').value});geteilt()}
+  catch(e){if(e.name!=='AbortError')set('t-msg','Das Teilen-Menü geht hier nicht. Bitte „Link kopieren“ nehmen.')}
+};
+// Kopieren auf zwei Wegen, weil manche Handy-Browser den ersten sperren
+let kopierUhr;
 $('t-los').onclick=async()=>{
-  try{await navigator.clipboard.writeText($('t-link').value);set('t-msg','Link kopiert!')}catch(e){$('t-link').focus();set('t-msg','Bitte den Link oben von Hand kopieren.')}
+  const l=$('t-link');let ok=false;
+  l.focus();l.select();l.setSelectionRange(0,l.value.length);
+  try{ok=document.execCommand('copy')}catch(e){}
+  try{await Promise.race([navigator.clipboard.writeText(l.value),new Promise((_,n)=>setTimeout(n,1500))]);ok=true}catch(e){}
+  set('t-los',ok?'Kopiert ✓':'Link oben gedrückt halten');clearTimeout(kopierUhr);kopierUhr=setTimeout(()=>set('t-los','Link kopieren'),3000);
+  set('t-msg',ok?'Link kopiert! Jetzt in der Nachricht einfügen.':'Bitte den Link oben gedrückt halten und „Kopieren“ wählen.');
+  if(ok)l.blur();
   geteilt();
 };
 $('t-datei').onclick=async()=>{
